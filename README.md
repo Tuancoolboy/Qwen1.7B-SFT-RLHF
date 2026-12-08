@@ -9,12 +9,12 @@ Model gốc là [`Qwen/Qwen3-1.7B`](https://huggingface.co/Qwen/Qwen3-1.7B),
 dữ liệu là Vietnamese MetaMathQA 40K như run SFT trước. Cấu hình LoRA:
 `r=16`, `lora_alpha=32`, `use_rslora=False`; train 1 epoch. Checkpoint
 Trainer được lưu mỗi 50 optimizer steps, tối đa ba checkpoint trên Volume.
-Sau khi train hoàn tất, adapter và checkpoint resume gần nhất (gồm optimizer,
-scheduler và RNG state) được upload vào repo Hugging Face private
+Adapter SFT pass 2 và tokenizer phục vụ inference đã được công bố trong repo Hugging Face public
 [`sanim05/qwen3-1.7b-vietnamese-math-sft-20261207`](https://huggingface.co/sanim05/qwen3-1.7b-vietnamese-math-sft-20261207).
+Các file inference nằm ở thư mục gốc; repo public không chứa checkpoint resume hoặc PPO.
 
 Chọn đúng Modal profile có workspace `tuancoolboy`. Workspace cần Secret
-`huggingface-secret-2231new` chứa `HF_TOKEN` của `sanim05` có quyền ghi vào repo trên. Sau đó:
+`huggingface-secret-2231new` chứa `HF_TOKEN` của `sanim05` có quyền ghi vào repo trên. Các lệnh sau mô tả quy trình train ban đầu; không cần chạy lại để dùng bản public:
 
 ```bash
 MODAL_PROFILE=tuancoolboy .venv/bin/modal deploy qwen_sft_app.py
@@ -23,9 +23,7 @@ MODAL_PROFILE=tuancoolboy .venv/bin/modal run qwen_sft_app.py --stage smoke
 MODAL_PROFILE=tuancoolboy .venv/bin/modal run qwen_sft_app.py --stage full
 ```
 
-Lệnh `full` kiểm tra smoke cùng cấu hình, chuẩn bị dữ liệu, train hoặc resume
-checkpoint trên Volume, rồi upload lên Hugging Face. Có thể chạy riêng
-`--stage upload` sau khi SFT hoàn tất. Kết quả submit lưu trong `outputs/`.
+Trong quy trình ban đầu, lệnh `full` kiểm tra smoke, chuẩn bị dữ liệu, train hoặc resume checkpoint trên Volume và upload lên repo private. Bản public hiện tại được phát hành bằng `qwen3_hf_public_release_app.py`; model card nằm ở `qwen3_sft_model_card.md`.
 
 ## Cấu hình hiện tại: SFT 40K → Hugging Face → dừng
 
