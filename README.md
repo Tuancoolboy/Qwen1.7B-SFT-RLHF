@@ -1,6 +1,6 @@
 # Qwen3 1.7B Vietnamese Math: SFT → Reward Model → PPO
 
-An end-to-end fine-tuning experiment for Vietnamese math reasoning. The project starts with supervised fine-tuning (SFT) of `Qwen/Qwen3-1.7B`, trains a separate preference reward model, and runs a small PPO trial. The [published SFT adapter](https://huggingface.co/sanim05/qwen3-1.7b-vietnamese-math-sft-20261207) contains the completed second SFT pass. The PPO adapter is an experimental checkpoint used in the [interactive SFT/PPO demo](https://tuancoolboy--qwen3-vietnamese-math-demo-web.us-east.modal.run).
+An end-to-end fine-tuning experiment for Vietnamese math reasoning. The project starts with supervised fine-tuning (SFT) of `Qwen/Qwen3-1.7B`, trains a separate preference reward model, and runs a small PPO trial. The [public SFT adapter](https://huggingface.co/sanim05/qwen3-1.7b-vietnamese-math-sft-20261207) contains the completed second SFT pass. The PPO trial adapter is stored in a private Hugging Face repository. Both can be tried in the [interactive SFT/PPO demo](https://tuancoolboy--qwen3-vietnamese-math-demo-web.us-east.modal.run).
 
 ## Training pipeline
 
@@ -32,36 +32,22 @@ The second SFT pass resumes the first adapter on the **same training split**. Re
 
 For SFT, examples without a usable final answer and duplicate examples were removed before splitting. The PPO training prompts do not include gold answers, and the 100 validation questions are disjoint from its training prompts. All three stages used `Qwen/Qwen3-1.7B` as the backbone. See [`math_training/qwen_sft.py`](math_training/qwen_sft.py), [`qwen3_sft_pass2_app.py`](qwen3_sft_pass2_app.py), [`qwen3_reward_app.py`](qwen3_reward_app.py), and [`qwen3_ppo_trial_app.py`](qwen3_ppo_trial_app.py) for the implemented configurations.
 
-## Training and validation loss
+## SFT epoch 1 training and validation loss
 
-These plots use the trainer's recorded loss values. Training loss is logged every 20 optimizer steps; validation loss is measured every 50 steps. Loss values from different stages measure different objectives, so they should be read within each plot.
-
-### SFT pass 1
+This figure uses the trainer's recorded values for the **first SFT epoch only**. Training loss is logged every 20 optimizer steps; validation loss is measured every 50 steps. It is an SFT loss plot, not a PPO loss plot.
 
 ![SFT pass 1 training and validation loss](docs/figures/sft-pass1.svg)
 
 The recorded training loss moves from **1.2956** at step 20 to **0.3724** at step 400. Validation loss moves from **0.4864** at step 50 to **0.3665** at step 400.
 
-### SFT pass 2
-
-![SFT pass 2 training and validation loss](docs/figures/sft-pass2.svg)
-
-Continuing the first adapter, training loss moves from **0.3739** at step 20 to **0.3466** at step 400. Validation loss moves from **0.3663** at step 50 to **0.3422** at step 400. Each SFT pass completed 406 optimizer steps.
-
-### Preference reward model
-
-![Reward model training and validation loss](docs/figures/reward.svg)
-
-The best recorded validation loss is **0.6803**; the selected reward checkpoint is from step 200. This is pairwise preference loss, not a measure of answer accuracy.
-
-The underlying trainer logs are in [`docs/metrics`](docs/metrics), and the figures can be regenerated with `python scripts/plot_qwen3_losses.py` after installing Matplotlib.
+The second SFT pass continued the first adapter and completed another 406 optimizer steps. The underlying trainer logs for both SFT passes and reward training are in [`docs/metrics`](docs/metrics). The epoch 1 figure can be regenerated with `python scripts/plot_qwen3_losses.py` after installing Matplotlib.
 
 ## Held-out PPO trial
 
-On the separate 100-question Vietnamese math set, the SFT policy answered **20/100** correctly and the PPO policy answered **13/100** correctly under a strict exact-answer-tag check. Generation was greedy with a one-shot Vietnamese prompt and a 384-token limit. This small trial did not improve that metric; it does not establish general mathematical ability. Training and validation loss plots above describe SFT and reward optimization, not PPO answer accuracy.
+On the separate 100-question Vietnamese math set, the SFT policy answered **20/100** correctly and the PPO policy answered **13/100** correctly under a strict exact-answer-tag check. Generation was greedy with a one-shot Vietnamese prompt and a 384-token limit. This small trial did not improve that metric; it does not establish general mathematical ability. The loss plot above describes the first SFT epoch, not PPO answer accuracy.
 
 ## Use the SFT model
 
-The [Hugging Face repository](https://huggingface.co/sanim05/qwen3-1.7b-vietnamese-math-sft-20261207) provides a LoRA adapter and tokenizer, **not merged base-model weights**. Load it on top of [`Qwen/Qwen3-1.7B`](https://huggingface.co/Qwen/Qwen3-1.7B) with Transformers and PEFT; the model card includes an inference example. The [demo](https://tuancoolboy--qwen3-vietnamese-math-demo-web.us-east.modal.run) runs both the published SFT adapter and the separate PPO trial adapter for side-by-side inspection.
+The [public SFT repository](https://huggingface.co/sanim05/qwen3-1.7b-vietnamese-math-sft-20261207) provides a LoRA adapter and tokenizer, **not merged base-model weights**. Load it on top of [`Qwen/Qwen3-1.7B`](https://huggingface.co/Qwen/Qwen3-1.7B) with Transformers and PEFT. The PPO adapter is private, but the [demo](https://tuancoolboy--qwen3-vietnamese-math-demo-web.us-east.modal.run) runs both adapters for side-by-side inspection.
 
 This is an experimental research project. Responses can contain arithmetic errors or omit the requested `<answer>...</answer>` tag, and the translated data may retain near-duplicate problems despite filtering.

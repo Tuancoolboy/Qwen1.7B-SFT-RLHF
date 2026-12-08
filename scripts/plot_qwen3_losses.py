@@ -1,4 +1,4 @@
-"""Regenerate the README loss charts from committed trainer logs."""
+"""Regenerate the first SFT epoch loss chart from committed trainer logs."""
 
 import json
 from pathlib import Path
@@ -38,10 +38,9 @@ def plot_run(name: str, title: str) -> None:
     output = FIGURES / f"{name}.svg"
     fig.savefig(output, facecolor=fig.get_facecolor())
     output.write_text("\n".join(line.rstrip() for line in output.read_text().splitlines()) + "\n")
+    fig.savefig(FIGURES / f"{name}.png", dpi=150, facecolor=fig.get_facecolor())
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    plot_run("sft-pass1", "SFT pass 1 · Qwen3 1.7B")
-    plot_run("sft-pass2", "SFT pass 2 · continued adapter")
-    plot_run("reward", "Reward model · pairwise preferences")
+    plot_run("sft-pass1", "SFT epoch 1 · Qwen3 1.7B")
