@@ -27,12 +27,6 @@ This repository contains a **LoRA adapter and tokenizer**, not the full base-mod
 - LoRA rank 16, alpha 32, `use_rslora=False`; learning rate `1e-4`; seed 42.
 - Training was run on Modal A100. This public repository contains inference files only; raw training data, optimizer state, and PPO artifacts are excluded.
 
-## Evaluation
-
-On a separate held-out set of 100 Vietnamese math questions from `vuongtsc/vi-gsm8k-agentic`, this SFT adapter answered **20/100** correctly. The evaluator required exactly one `<answer>...</answer>` tag and parsed such a tag in **52/100** generations. Generation was greedy, with a one-shot Vietnamese prompt and a limit of 384 new tokens, using the base model in 4-bit NF4. These numbers describe this specific evaluation setup and do not establish general math accuracy. Longer generation limits have not been evaluated to completion.
-
-The separate 100-example PPO trial reduced the strict score to 13/100, so its adapter is not published here.
-
 ## Use with Transformers and PEFT
 
 ```python

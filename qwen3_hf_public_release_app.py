@@ -101,9 +101,33 @@ def publish():
     return {"url": f"https://huggingface.co/{repo_id}", "commit": commit.oid, "private": final.private, "files": files}
 
 
+@app.function(image=image, secrets=[secret], timeout=600)
+def update_card():
+    from huggingface_hub import HfApi
+
+    api = HfApi(token=os.environ["HF_TOKEN"])
+    if api.whoami()["name"] != "sanim05":
+        raise ValueError("HF_TOKEN does not belong to sanim05")
+    info = api.repo_info(repo_id, repo_type="model")
+    if info.private or "adapter_model.safetensors" not in api.list_repo_files(repo_id, repo_type="model"):
+        raise ValueError("Expected the public SFT inference repository")
+    card = Path("/release/README.md")
+    if "## Evaluation" in card.read_text():
+        raise ValueError("Evaluation section is still present locally")
+    commit = api.upload_file(
+        path_or_fileobj=card,
+        path_in_repo="README.md",
+        repo_id=repo_id,
+        repo_type="model",
+        commit_message="Remove evaluation section from model card",
+        parent_commit=info.sha,
+    )
+    return {"url": f"https://huggingface.co/{repo_id}", "commit": commit.oid}
+
+
 @app.local_entrypoint()
 def main(action: str = "inspect"):
-    if action not in {"inspect", "publish"}:
-        raise ValueError("action must be inspect or publish")
-    result = inspect.remote() if action == "inspect" else publish.remote()
+    if action not in {"inspect", "publish", "update-card"}:
+        raise ValueError("action must be inspect, publish or update-card")
+    result = {"inspect": inspect, "publish": publish, "update-card": update_card}[action].remote()
     print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
