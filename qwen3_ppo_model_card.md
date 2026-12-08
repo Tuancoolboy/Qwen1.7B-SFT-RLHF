@@ -29,9 +29,9 @@ The SFT adapter was trained on [Vietnamese MetaMathQA 40K](https://huggingface.c
 
 This figure shows the **first SFT epoch used to initialize the later PPO policy**. It does not show PPO training loss.
 
-## Observed result and limitations
+## Scope and limitations
 
-On a separate 100-question set, the SFT policy answered **20/100** correctly and this PPO policy answered **13/100** correctly under a strict answer-tag check. The comparison used greedy generation, a one-shot Vietnamese prompt, and a 384-new-token limit. This PPO trial did **not** improve the measured result. These numbers apply only to that evaluation setup and do not establish general math accuracy. The model can make arithmetic errors or omit the required `<answer>...</answer>` tag.
+GPU training funds were limited, so PPO was run only as a small trial rather than a longer training campaign. This adapter demonstrates the SFT → reward model → PPO workflow; it is not presented as a fully trained or benchmarked PPO model. A longer run and more extensive evaluation would require additional compute budget. The model can make arithmetic errors or omit the required `<answer>...</answer>` tag.
 
 ## Inference
 

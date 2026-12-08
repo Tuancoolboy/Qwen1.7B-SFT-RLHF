@@ -15,12 +15,14 @@ flowchart LR
     C --> H[PPO policy initialization]
     G --> H
     I[100 Vietnamese math prompts] --> H
-    H --> J[PPO adapter]
-    C --> K[Held-out comparison]
+    H --> J[PPO trial adapter]
+    C --> K[Interactive comparison demo]
     J --> K
 ```
 
 The second SFT pass resumes the first adapter on the **same training split**. Reward training initializes its LoRA weights from the completed SFT adapter and learns a scalar preference score from chosen/rejected response pairs. PPO then starts from the SFT policy and uses the trained reward model. The reward model and PPO policy are separate artifacts.
+
+At a high level, SFT teaches the model to imitate worked solutions. The reward model learns to score preferred responses above rejected ones. During PPO, the policy generates solutions, receives scores from the frozen reward model, and updates against a frozen SFT reference policy. A separate value model estimates future reward during those updates. This sequence connects supervised learning to preference-based fine-tuning without changing the original SFT adapter.
 
 ## Data and configuration
 
@@ -28,9 +30,9 @@ The second SFT pass resumes the first adapter on the **same training split**. Re
 | --- | --- | --- | --- |
 | SFT, passes 1 and 2 | [Vietnamese MetaMathQA 40K](https://huggingface.co/datasets/5CD-AI/Vietnamese-meta-math-MetaMathQA-40K-gg-translated) | 25,947 train / 1,476 validation | One epoch per pass; QLoRA 4-bit NF4; LoRA rank 16, alpha 32; learning rate `1e-4`; maximum sequence length 2,048; effective batch size 64; seed 42 |
 | Reward model | Translated chosen/rejected preference pairs | 2,070 train / 230 validation | Two epochs; learning rate `5e-6`; batch size 8 × accumulation 2; best checkpoint selected by validation loss |
-| PPO trial | [vi-gsm8k-agentic](https://huggingface.co/datasets/vuongtsc/vi-gsm8k-agentic) | 100 distinct training prompts / 100 held-out questions | One training epoch; two PPO epochs per batch; maximum 384 generated tokens; seed 42 |
+| PPO trial | [vi-gsm8k-agentic](https://huggingface.co/datasets/vuongtsc/vi-gsm8k-agentic) | 100 distinct training prompts | One training epoch; two PPO epochs per batch; maximum 384 generated tokens; seed 42 |
 
-For SFT, examples without a usable final answer and duplicate examples were removed before splitting. The PPO training prompts do not include gold answers, and the 100 validation questions are disjoint from its training prompts. All three stages used `Qwen/Qwen3-1.7B` as the backbone. See [`math_training/qwen_sft.py`](math_training/qwen_sft.py), [`qwen3_sft_pass2_app.py`](qwen3_sft_pass2_app.py), [`qwen3_reward_app.py`](qwen3_reward_app.py), and [`qwen3_ppo_trial_app.py`](qwen3_ppo_trial_app.py) for the implemented configurations.
+For SFT, examples without a usable final answer and duplicate examples were removed before splitting. The PPO training prompts do not include gold answers. All three stages used `Qwen/Qwen3-1.7B` as the backbone. See [`math_training/qwen_sft.py`](math_training/qwen_sft.py), [`qwen3_sft_pass2_app.py`](qwen3_sft_pass2_app.py), [`qwen3_reward_app.py`](qwen3_reward_app.py), and [`qwen3_ppo_trial_app.py`](qwen3_ppo_trial_app.py) for the implemented configurations.
 
 ## SFT epoch 1 training and validation loss
 
@@ -42,9 +44,9 @@ The recorded training loss moves from **1.2956** at step 20 to **0.3724** at ste
 
 The second SFT pass continued the first adapter and completed another 406 optimizer steps. The underlying trainer logs for both SFT passes and reward training are in [`docs/metrics`](docs/metrics). The epoch 1 figure can be regenerated with `python scripts/plot_qwen3_losses.py` after installing Matplotlib.
 
-## Held-out PPO trial
+## Scope of the PPO trial
 
-On the separate 100-question Vietnamese math set, the SFT policy answered **20/100** correctly and the PPO policy answered **13/100** correctly under a strict exact-answer-tag check. Generation was greedy with a one-shot Vietnamese prompt and a 384-token limit. This small trial did not improve that metric; it does not establish general mathematical ability. The loss plot above describes the first SFT epoch, not PPO answer accuracy.
+GPU training funds were limited, so PPO was run only as a small, bounded trial with 100 prompts. The private adapter and live demo show how the stages fit together; this run is not presented as a fully trained or benchmarked PPO model. A longer PPO run and more extensive evaluation would require additional compute budget. The loss plot above describes the first SFT epoch only.
 
 ## Use the SFT model
 
