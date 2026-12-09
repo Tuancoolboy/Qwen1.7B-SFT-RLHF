@@ -22,7 +22,7 @@
       <section class="intro" aria-labelledby="title">
         <div class="hero-icon" aria-hidden="true">✦</div>
         <p class="kicker">VIETNAMESE MATH · QWEN3 1.7B</p>
-        <h1 id="title">Một bài toán, ba cách giải.</h1>
+        <h1 id="title">Một bài toán, ba phiên bản model.</h1>
         <p class="intro-copy">Nhập một đề toán tiếng Việt để xem model gốc, bản SFT và PPO trả lời cùng một prompt. Kết quả được tạo trực tiếp khi bạn chạy.</p>
       </section>
       <section class="comparison" aria-labelledby="comparison-title">
@@ -41,8 +41,6 @@
       </section>
     </div>
     <div class="composer-area">
-      <p class="suggestion-label">Thử nhanh một bài toán</p>
-      <div class="suggestions"><button type="button" data-example="farm">Trang trại · đổi đơn vị ↗</button><button type="button" data-example="notebooks">Cửa hàng · phép nhân ↗</button></div>
       <div class="controls"><label for="selection">Model</label><select id="selection"><option value="all">So sánh cả ba</option><option value="base">Baseline</option><option value="sft">SFT</option><option value="ppo">PPO</option></select><label for="tokens">Giới hạn</label><select id="tokens"><option value="128">128 token</option><option value="256">256 token</option><option value="384">384 token</option><option value="1024">1024 token</option><option value="2048" selected>2048 token</option></select></div>
       <form id="composer" class="composer" novalidate><label class="sr-only" for="question">Đề bài toán bằng tiếng Việt</label><textarea id="question" maxlength="2000" rows="2" placeholder="Nhập bài toán tiếng Việt…" aria-describedby="message"></textarea><button id="run" type="submit" disabled aria-label="Gửi bài toán"><span id="run-icon">↑</span></button></form>
       <p id="message" class="message" role="status" aria-live="polite">Lượt đầu có thể chờ khi máy tải model. Chỉ chạy GPU khi bạn gửi bài toán.</p>

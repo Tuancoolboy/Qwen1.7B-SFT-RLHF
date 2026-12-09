@@ -6,10 +6,6 @@ const message = document.querySelector("#message");
 const tokenSelect = document.querySelector("#tokens");
 const modelSelect = document.querySelector("#selection");
 const models = ["base", "sft", "ppo"];
-const examples = {
-  farm: "Một trang trại chăn nuôi có 150 con gà và 100 con vịt. Mỗi con gà ăn hết 120 gram cám mỗi ngày. Mỗi con vịt ăn nhiều hơn mỗi con gà 30 gram cám mỗi ngày. Chủ trang trại đã mua 250 kg cám để dự trữ. Hỏi sau 7 ngày, trang trại còn lại bao nhiêu kg cám?",
-  notebooks: "Một cửa hàng có 120 quyển vở. Buổi sáng bán 35 quyển, buổi chiều bán gấp đôi buổi sáng. Cửa hàng còn bao nhiêu quyển vở?",
-};
 let busy = false;
 let stopped = false;
 let currentCallId = null;
@@ -90,5 +86,4 @@ async function run() {
 form.addEventListener("submit", (event) => { event.preventDefault(); if (busy) { stopped = true; setMessage("Đang hủy yêu cầu…"); if (currentCallId) fetch(`/api/cancel/${encodeURIComponent(currentCallId)}`, { method: "POST" }).then((response) => { if (!response.ok) throw new Error("Không hủy được yêu cầu."); setMessage("Đã hủy yêu cầu."); }).catch((error) => setMessage(error.message, true)); } else run(); });
 question.addEventListener("input", () => { question.style.height = "auto"; question.style.height = `${Math.min(question.scrollHeight, 144)}px`; updateButton(); });
 question.addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit(); } });
-for (const button of document.querySelectorAll("[data-example]")) button.addEventListener("click", () => { question.value = examples[button.dataset.example]; question.dispatchEvent(new Event("input")); question.focus(); });
 updateButton();
