@@ -27,6 +27,12 @@ This repository contains a **LoRA adapter and tokenizer**, not the full base-mod
 - LoRA rank 16, alpha 32, `use_rslora=False`; learning rate `1e-4`; seed 42.
 - Training was run on Modal A100. This public repository contains inference files only; raw training data, optimizer state, and PPO artifacts are excluded.
 
+## SFT epoch 1 loss
+
+![Training and validation loss during the first SFT epoch](figures/sft-epoch1-loss.png)
+
+This plot shows the first SFT epoch only. Training loss was logged every 20 optimizer steps and validation loss every 50 steps. The adapter published here is the result of the **second** SFT epoch, which continued from the first adapter.
+
 ## Use with Transformers and PEFT
 
 ```python

@@ -14,6 +14,7 @@ image = (
     modal.Image.debian_slim(python_version="3.11")
     .pip_install("huggingface-hub==0.35.3")
     .add_local_file("qwen3_sft_model_card.md", "/release/README.md")
+    .add_local_file("docs/figures/sft-pass1.png", "/release/sft-epoch1-loss.png")
 )
 repo_id = "sanim05/qwen3-1.7b-vietnamese-math-sft-20261207"
 root = Path("/artifacts/qwen3-math-20261208-pass2-full")
@@ -103,7 +104,7 @@ def publish():
 
 @app.function(image=image, secrets=[secret], timeout=600)
 def update_card():
-    from huggingface_hub import HfApi
+    from huggingface_hub import CommitOperationAdd, HfApi
 
     api = HfApi(token=os.environ["HF_TOKEN"])
     if api.whoami()["name"] != "sanim05":
@@ -114,15 +115,23 @@ def update_card():
     card = Path("/release/README.md")
     if "## Evaluation" in card.read_text():
         raise ValueError("Evaluation section is still present locally")
-    commit = api.upload_file(
-        path_or_fileobj=card,
-        path_in_repo="README.md",
+    commit = api.create_commit(
         repo_id=repo_id,
         repo_type="model",
-        commit_message="Remove evaluation section from model card",
+        operations=[
+            CommitOperationAdd(path_in_repo="README.md", path_or_fileobj=card),
+            CommitOperationAdd(path_in_repo="figures/sft-epoch1-loss.png",
+                               path_or_fileobj=Path("/release/sft-epoch1-loss.png")),
+        ],
+        commit_message="Add SFT epoch 1 training loss figure to model card",
         parent_commit=info.sha,
     )
-    return {"url": f"https://huggingface.co/{repo_id}", "commit": commit.oid}
+    final = api.repo_info(repo_id, repo_type="model")
+    files = api.list_repo_files(repo_id, repo_type="model")
+    if final.private or "figures/sft-epoch1-loss.png" not in files:
+        raise RuntimeError("Public SFT figure verification failed")
+    return {"url": f"https://huggingface.co/{repo_id}", "commit": commit.oid,
+            "private": final.private, "figure": "figures/sft-epoch1-loss.png"}
 
 
 @app.local_entrypoint()
