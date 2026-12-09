@@ -73,26 +73,31 @@ class MathModels:
         question = question.strip()
         if not question or len(question) > 2000:
             raise ValueError("Câu hỏi phải có từ 1 đến 2000 ký tự")
-        if selection not in {"sft", "ppo", "both"}:
-            raise ValueError("Chọn SFT, PPO hoặc cả hai")
-        if max_new_tokens not in {128, 256, 384}:
+        if selection not in {"base", "sft", "ppo", "both", "all"}:
+            raise ValueError("Model được chọn không hợp lệ")
+        if max_new_tokens not in {128, 256, 384, 1024, 2048}:
             raise ValueError("Giới hạn token không hợp lệ")
         prompt = self.tokenizer.apply_chat_template(
             one_shot_messages(question), tokenize=False, add_generation_prompt=True
         )
         inputs = self.tokenizer(prompt, return_tensors="pt", truncation=True, max_length=1024).to("cuda")
-        names = ("sft", "ppo") if selection == "both" else (selection,)
+        names = ("base", "sft", "ppo") if selection == "all" else (("sft", "ppo") if selection == "both" else (selection,))
         results = {}
         with self.lock, torch.inference_mode():
             for name in names:
-                self.model.set_adapter(name)
                 start = time.monotonic()
-                output = self.model.generate(
-                    **inputs,
-                    max_new_tokens=max_new_tokens,
-                    do_sample=False,
-                    pad_token_id=self.tokenizer.pad_token_id,
-                )
+                if name == "base":
+                    with self.model.disable_adapter():
+                        output = self.model.generate(
+                            **inputs, max_new_tokens=max_new_tokens, do_sample=False,
+                            pad_token_id=self.tokenizer.pad_token_id,
+                        )
+                else:
+                    self.model.set_adapter(name)
+                    output = self.model.generate(
+                        **inputs, max_new_tokens=max_new_tokens, do_sample=False,
+                        pad_token_id=self.tokenizer.pad_token_id,
+                    )
                 completion = self.tokenizer.decode(
                     output[0][inputs.input_ids.shape[-1]:], skip_special_tokens=True
                 )
@@ -103,6 +108,7 @@ class MathModels:
                     "text": completion,
                     "answer": answers[0].strip() if len(answers) == 1 else None,
                     "seconds": round(time.monotonic() - start, 1),
+                    "generated_tokens": int(output.shape[-1] - inputs.input_ids.shape[-1]),
                 }
         return {"results": results, "selection": selection, "max_new_tokens": max_new_tokens}
 
@@ -119,8 +125,8 @@ def web():
 
     class GenerateRequest(BaseModel):
         question: str
-        selection: str = "both"
-        max_new_tokens: int = 256
+        selection: str = "all"
+        max_new_tokens: int = 2048
 
     @web_app.get("/")
     def home():
@@ -128,13 +134,13 @@ def web():
 
     @web_app.get("/api/health")
     def health():
-        return {"status": "ready", "models": ["sft", "ppo"]}
+        return {"status": "ready", "models": ["base", "sft", "ppo"]}
 
     @web_app.post("/api/generate")
     def submit(body: GenerateRequest):
         if not body.question.strip() or len(body.question) > 2000:
             raise HTTPException(400, "Câu hỏi phải có từ 1 đến 2000 ký tự")
-        if body.selection not in {"sft", "ppo", "both"} or body.max_new_tokens not in {128, 256, 384}:
+        if body.selection not in {"base", "sft", "ppo", "both", "all"} or body.max_new_tokens not in {128, 256, 384, 1024, 2048}:
             raise HTTPException(400, "Tùy chọn không hợp lệ")
         call = MathModels().generate.spawn(body.question, body.selection, body.max_new_tokens)
         return {"call_id": call.object_id}
@@ -147,6 +153,14 @@ def web():
             return JSONResponse({"status": "running"}, status_code=202)
         except Exception as exc:
             raise HTTPException(500, f"Inference thất bại: {type(exc).__name__}") from exc
+
+    @web_app.post("/api/cancel/{call_id}")
+    def cancel(call_id: str):
+        try:
+            modal.FunctionCall.from_id(call_id).cancel()
+            return {"status": "cancelled"}
+        except Exception as exc:
+            raise HTTPException(500, f"Không hủy được: {type(exc).__name__}") from exc
 
     web_app.mount("/static", StaticFiles(directory="/demo"), name="static")
     return web_app

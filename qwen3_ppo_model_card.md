@@ -68,4 +68,4 @@ with torch.inference_mode():
 print(tokenizer.decode(output[0][inputs.input_ids.shape[-1]:], skip_special_tokens=True))
 ```
 
-The [training pipeline and loss plots](https://github.com/Tuancoolboy/Qwen1.7B-SFT-RLHF) are available in the project repository. A [live SFT/PPO comparison demo](https://tuancoolboy--qwen3-vietnamese-math-demo-web.us-east.modal.run) is also available.
+The [training pipeline and loss plots](https://github.com/Tuancoolboy/Qwen1.7B-SFT-RLHF) are available in the project repository. A [live Base/SFT/PPO comparison demo](https://tuancoolboy--qwen3-vietnamese-math-demo-web.us-east.modal.run) is also available.

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 310" role="img" aria-labelledby="title description">
+<title id="title">Qwen3 Vietnamese Math training pipeline</title>
+<desc id="description">Base model and math data train SFT, preference pairs train reward model, then SFT and reward model with 100 prompts produce a PPO trial. Base, SFT and PPO are compared in the demo.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#fff9fd"/><stop offset="1" stop-color="#f1efff"/></linearGradient><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1l6 3-6 3" fill="none" stroke="#9c91bc" stroke-width="1.5"/></marker></defs>
+<rect width="1120" height="310" rx="18" fill="url(#bg)"/>
+<g fill="none" stroke="#aa9fc6" stroke-width="2" marker-end="url(#arrow)"><path d="M234 102H276"/><path d="M503 102H547"/><path d="M763 102H812"/><path d="M657 224V158"/><path d="M354 224V158"/></g>
+<g font-family="Inter,Arial,sans-serif" text-anchor="middle">
+<rect x="28" y="48" width="206" height="108" rx="15" fill="#fff" stroke="#d9d5e5"/><circle cx="131" cy="77" r="17" fill="#e9eef7"/><text x="131" y="82" font-size="12" font-weight="700" fill="#4f658b">B</text><text x="131" y="112" font-size="16" font-weight="700" fill="#190b17">Qwen3 1.7B</text><text x="131" y="135" font-size="12" fill="#647084">Model gốc</text>
+<rect x="276" y="48" width="227" height="108" rx="15" fill="#fff" stroke="#e9cde0"/><circle cx="389" cy="77" r="17" fill="#fce2f3"/><text x="389" y="82" font-size="12" font-weight="700" fill="#a44787">S</text><text x="389" y="112" font-size="16" font-weight="700" fill="#190b17">SFT · 2 pass</text><text x="389" y="135" font-size="12" fill="#647084">Học lời giải mẫu</text>
+<rect x="547" y="48" width="216" height="108" rx="15" fill="#fff" stroke="#d9d5e5"/><circle cx="655" cy="77" r="17" fill="#e8e4fb"/><text x="655" y="82" font-size="12" font-weight="700" fill="#6b5caa">R</text><text x="655" y="112" font-size="16" font-weight="700" fill="#190b17">Reward model</text><text x="655" y="135" font-size="12" fill="#647084">Chấm lời giải ưu tiên</text>
+<rect x="812" y="48" width="280" height="108" rx="15" fill="#fff" stroke="#c9c2e7"/><circle cx="952" cy="77" r="17" fill="#e8e4fb"/><text x="952" y="82" font-size="12" font-weight="700" fill="#6b5caa">P</text><text x="952" y="112" font-size="16" font-weight="700" fill="#190b17">PPO · 100 prompts</text><text x="952" y="135" font-size="12" fill="#647084">Tinh chỉnh policy từ SFT</text>
+<rect x="248" y="224" width="211" height="58" rx="12" fill="#fceaf6" stroke="#ecd6e7"/><text x="354" y="249" font-size="13" font-weight="700" fill="#784b70">Toán tiếng Việt</text><text x="354" y="267" font-size="11" fill="#647084">Dữ liệu giải mẫu</text>
+<rect x="550" y="224" width="211" height="58" rx="12" fill="#eeeafc" stroke="#dcd6f1"/><text x="656" y="249" font-size="13" font-weight="700" fill="#655a9c">Cặp chosen / rejected</text><text x="656" y="267" font-size="11" fill="#647084">Dữ liệu preference</text>
+<text x="952" y="202" font-size="11" fill="#647084">Baseline · SFT · PPO → demo so sánh</text>
+</g>
+</svg>

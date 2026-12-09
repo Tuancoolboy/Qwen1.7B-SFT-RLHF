@@ -1,8 +1,10 @@
 # Qwen3 1.7B Vietnamese Math: SFT → Reward Model → PPO
 
-An end-to-end fine-tuning experiment for Vietnamese math reasoning. The project starts with supervised fine-tuning (SFT) of `Qwen/Qwen3-1.7B`, trains a separate preference reward model, and runs a small PPO trial. The [public SFT adapter](https://huggingface.co/sanim05/qwen3-1.7b-vietnamese-math-sft-20261207) contains the completed second SFT pass. The PPO trial adapter is stored in a private Hugging Face repository. Both can be tried in the [interactive SFT/PPO demo](https://tuancoolboy--qwen3-vietnamese-math-demo-web.us-east.modal.run).
+An end-to-end fine-tuning experiment for Vietnamese math reasoning. The project starts with supervised fine-tuning (SFT) of `Qwen/Qwen3-1.7B`, trains a separate preference reward model, and runs a small PPO trial. The [public SFT adapter](https://huggingface.co/sanim05/qwen3-1.7b-vietnamese-math-sft-20261207) contains the completed second SFT pass. The [public PPO trial adapter](https://huggingface.co/sanim05/qwen3-1.7b-vietnamese-math-ppo-100-trial) is also available. Compare the base model and both adapters in the [interactive demo](https://tuancoolboy--qwen3-vietnamese-math-demo-web.us-east.modal.run).
 
 ## Training pipeline
+
+![Qwen3 Vietnamese math training pipeline](modal_demo/pipeline.svg)
 
 ```mermaid
 flowchart LR
@@ -46,10 +48,10 @@ The second SFT pass continued the first adapter and completed another 406 optimi
 
 ## Scope of the PPO trial
 
-GPU training funds were limited, so PPO was run only as a small, bounded trial with 100 prompts. The private adapter and live demo show how the stages fit together; this run is not presented as a fully trained or benchmarked PPO model. A longer PPO run and more extensive evaluation would require additional compute budget. The loss plot above describes the first SFT epoch only.
+GPU training funds were limited, so PPO was run only as a small, bounded trial with 100 prompts. The public adapter and live demo show how the stages fit together; this run is not presented as a fully trained or benchmarked PPO model. A longer PPO run and more extensive evaluation would require additional compute budget. The loss plot above describes the first SFT epoch only.
 
 ## Use the SFT model
 
-The [public SFT repository](https://huggingface.co/sanim05/qwen3-1.7b-vietnamese-math-sft-20261207) provides a LoRA adapter and tokenizer, **not merged base-model weights**. Load it on top of [`Qwen/Qwen3-1.7B`](https://huggingface.co/Qwen/Qwen3-1.7B) with Transformers and PEFT. The PPO adapter is private, but the [demo](https://tuancoolboy--qwen3-vietnamese-math-demo-web.us-east.modal.run) runs both adapters for side-by-side inspection.
+The [public SFT repository](https://huggingface.co/sanim05/qwen3-1.7b-vietnamese-math-sft-20261207) provides a LoRA adapter and tokenizer, **not merged base-model weights**. Load it on top of [`Qwen/Qwen3-1.7B`](https://huggingface.co/Qwen/Qwen3-1.7B) with Transformers and PEFT. The [PPO trial adapter](https://huggingface.co/sanim05/qwen3-1.7b-vietnamese-math-ppo-100-trial) is also public. The [demo](https://tuancoolboy--qwen3-vietnamese-math-demo-web.us-east.modal.run) runs the base model and both adapters for side-by-side inspection.
 
 This is an experimental research project. Responses can contain arithmetic errors or omit the requested `<answer>...</answer>` tag, and the translated data may retain near-duplicate problems despite filtering.

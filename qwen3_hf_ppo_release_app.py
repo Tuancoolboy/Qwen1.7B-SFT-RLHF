@@ -130,14 +130,28 @@ def make_private():
 
 
 @app.function(image=image, secrets=[secret], timeout=600)
+def make_public():
+    api = api_for_owner()
+    files = set(api.list_repo_files(REPO_ID, repo_type="model"))
+    required = set(FILES) | {"README.md", "figures/sft-pass1.png"}
+    if not required.issubset(files):
+        raise ValueError(f"PPO repository is incomplete: {sorted(required - files)}")
+    api.update_repo_visibility(repo_id=REPO_ID, private=False, repo_type="model")
+    info = api.repo_info(REPO_ID, repo_type="model")
+    if info.private:
+        raise RuntimeError("PPO repository is still private")
+    return {"url": f"https://huggingface.co/{REPO_ID}", "private": info.private}
+
+
+@app.function(image=image, secrets=[secret], timeout=600)
 def update_card():
     from huggingface_hub import CommitOperationAdd
 
     api = api_for_owner()
     info = api.repo_info(REPO_ID, repo_type="model")
     files = set(api.list_repo_files(REPO_ID, repo_type="model"))
-    if not info.private or not set(FILES).issubset(files):
-        raise ValueError("Expected the completed private PPO repository")
+    if not set(FILES).issubset(files):
+        raise ValueError("Expected the completed PPO repository")
     commit = api.create_commit(
         repo_id=REPO_ID,
         repo_type="model",
@@ -146,21 +160,22 @@ def update_card():
             CommitOperationAdd(path_in_repo="figures/sft-pass1.png",
                                path_or_fileobj=Path("/release/sft-pass1.png")),
         ],
-        commit_message="Show first SFT epoch loss in PPO trial model card",
+        commit_message="Update PPO trial model card and demo link",
         parent_commit=info.sha,
     )
     final = api.repo_info(REPO_ID, repo_type="model")
     files = set(api.list_repo_files(REPO_ID, repo_type="model"))
-    if not final.private or "figures/sft-pass1.png" not in files:
-        raise RuntimeError("Private model card update verification failed")
+    if "figures/sft-pass1.png" not in files:
+        raise RuntimeError("Model card update verification failed")
     return {"url": f"https://huggingface.co/{REPO_ID}", "private": final.private,
             "commit": commit.oid}
 
 
 @app.local_entrypoint()
 def main(action: str = "inspect"):
-    if action not in {"inspect", "publish", "make-private", "update-card"}:
-        raise ValueError("action must be inspect, publish, make-private, or update-card")
+    if action not in {"inspect", "publish", "make-private", "make-public", "update-card"}:
+        raise ValueError("Invalid action")
     result = {"inspect": inspect, "publish": publish,
-              "make-private": make_private, "update-card": update_card}[action].remote()
+              "make-private": make_private, "make-public": make_public,
+              "update-card": update_card}[action].remote()
     print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
